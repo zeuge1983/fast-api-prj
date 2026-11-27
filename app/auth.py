@@ -2,7 +2,10 @@
 from collections.abc import Mapping
 from typing import Any
 
-from fastapi import Header, HTTPException
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 # Demo token store. A support agent may read every ticket; a customer may
 # only read tickets that belong to them.
@@ -14,25 +17,19 @@ TOKENS = {
 
 UNAUTHORIZED_HEADERS = {"WWW-Authenticate": "Bearer"}
 
-
-def require_user(authorization: str | None = Header(default=None)) -> dict:
+def require_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> dict:
     """Resolve the caller from the Authorization header, or raise 401."""
 
-    if not authorization:
+    if credentials is None:
         raise HTTPException(
             status_code=401,
-            detail="Missing Authorization header",
+            detail="Missing or invalid Authorization header",
             headers=UNAUTHORIZED_HEADERS,
         )
 
-    scheme, _, token = authorization.partition(" ")
-
-    if scheme.lower() != "bearer" or not token:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid Authorization header",
-            headers=UNAUTHORIZED_HEADERS,
-        )
+    token = credentials.credentials
 
     user = TOKENS.get(token)
 
