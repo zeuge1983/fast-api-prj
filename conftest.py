@@ -6,6 +6,7 @@ sys.path, which is what makes `from app.main import app` resolve in tests.
 
 import json
 from pathlib import Path
+import typing
 
 import pytest
 from fastapi.testclient import TestClient
@@ -37,22 +38,22 @@ def client():
 # ---------------------------------------------------------------------------
 
 class FakeMessage:
-    def __init__(self, content):
+    def __init__(self, content: str) -> None:
         self.content = content
 
 
 class FakeChoice:
-    def __init__(self, content):
+    def __init__(self, content: str) -> None:
         self.message = FakeMessage(content)
 
 
 class FakeResponse:
-    def __init__(self, choices):
+    def __init__(self, choices: list) -> None:
         self.choices = choices
 
 
 class FakeCompletions:
-    def __init__(self, content=None, choices=None, error=None):
+    def __init__(self, content=None, choices=None, error=None) -> None:
         self._content = content
         self._choices = choices
         self._error = error
@@ -70,7 +71,7 @@ class FakeCompletions:
 class FakeClient:
     """Quacks like openai.OpenAI for the one call path we use."""
 
-    def __init__(self, content=None, choices=None, error=None):
+    def __init__(self, content=None, choices=None, error=None) -> None:
         self.completions = FakeCompletions(content, choices, error)
         self.chat = type("Chat", (), {"completions": self.completions})()
 
@@ -89,7 +90,7 @@ def fake_model(content=None, **kwargs):
 # replay authentic output offline and instantly.
 # ---------------------------------------------------------------------------
 
-def load_cassette(name):
+def load_cassette(name: str) -> str:
     """Return the raw reply text the real model gave for scenario `name`."""
     data = json.loads((CASSETTE_DIR / f"{name}.json").read_text())
     return data["reply"]

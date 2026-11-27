@@ -1,5 +1,6 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from collections.abc import Mapping
+from typing import Any, List, Optional
 from enum import Enum
 
 class Priority(str, Enum):
@@ -39,7 +40,7 @@ class TicketDetail(BaseModel):
     customer: Customer
 
     @classmethod
-    def from_row(cls, row: dict) -> "TicketDetail":
+    def from_row(cls, row: Mapping[str, Any]) -> "TicketDetail":
         """Build the detail response from a raw CSV row (pandas dict)."""
         return cls(
             id=int(row["ticket_id"]),

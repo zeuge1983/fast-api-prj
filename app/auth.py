@@ -1,4 +1,6 @@
 # app/auth.py
+from collections.abc import Mapping
+from typing import Any
 
 from fastapi import Header, HTTPException
 
@@ -44,7 +46,7 @@ def require_user(authorization: str | None = Header(default=None)) -> dict:
     return user
 
 
-def can_read_ticket(user: dict, ticket: dict) -> bool:
+def can_read_ticket(user: dict, ticket: Mapping[str, Any]) -> bool:
     """An agent reads anything; a customer only reads their own tickets."""
 
     if user["role"] == "agent":

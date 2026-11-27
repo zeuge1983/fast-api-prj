@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 from fastapi import HTTPException
 from openai import OpenAI, OpenAIError
 
+from app.processor import Ticket
+
 # Read .env here rather than relying on the caller. These constants are
 # evaluated at import time, and main.py imports this module before it calls
 # load_dotenv(), so waiting for the caller would leave every value below at
@@ -101,7 +103,7 @@ def _parse_json(text: str) -> dict[str, Any]:
 
 
 def analyze_tickets_with_ai(
-    tickets: list[dict[str, Any]],
+    tickets: list[Ticket],
     client: OpenAI | None = None,
 ) -> dict[str, Any]:
     """Analyze tickets with the configured LLM.
